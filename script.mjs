@@ -41,7 +41,7 @@ const snowflakeToKST = (snowflake) => {
 };
 
 const isValidSnowflake = (id) =>
-      typeof id === "string" && /^\d{17,20}$/.test(id);
+  typeof id === "string" && /^\d{17,20}$/.test(id);
 
 const createInitialState = async () => {
   console.log("🆕 state.json not found. Initializing from the first message...");
@@ -316,32 +316,30 @@ const getMessages = async (id, token, state) => {
   };
 
   if (state.messageId) {
-    const aroundMessages = await fetchMessages({
-      around: state.messageId,
-    });
+    const aroundMessages = await fetchMessages({ around: state.messageId });
 
     const stateMessage = aroundMessages.find(
       (message) => message.id === state.messageId,
     );
 
     if (!stateMessage) {
-      throw new Error(`State message not found in Discord: ${state.messageId}`);
-    }
+      console.warn(
+        `⚠️ State message ${state.messageId} no longer exists in Discord (deleted?). Continuing with it as a cursor.`,
+      );
+    } else {
+      for (const message of aroundMessages) {
+        const images = (message.attachments ?? [])
+          .filter((file) => file.content_type?.startsWith("image/"))
+          .map((file) => ({ url: file.url }));
 
-    for (const message of aroundMessages) {
-      const images = (message.attachments ?? [])
-        .filter((file) => file.content_type?.startsWith("image/"))
-        .map((file) => ({
-          url: file.url,
-        }));
-
-      if (images.length) {
-        result.set(message.id, {
-          messageId: message.id,
-          userId: message.author.id,
-          timestamp: snowflakeToKST(message.id),
-          images,
-        });
+        if (images.length) {
+          result.set(message.id, {
+            messageId: message.id,
+            userId: message.author.id,
+            timestamp: snowflakeToKST(message.id),
+            images,
+          });
+        }
       }
     }
   }
