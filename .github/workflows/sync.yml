@@ -3,7 +3,7 @@ name: Sync Discord Images to Are.na
 on:
   schedule:
     # 11:17, 17:17, 23:17, 05:17 KST
-    - cron: "17 */6 * * *"
+    - cron: "17 */4 * * *"
   workflow_dispatch:
     inputs:
       task:
@@ -12,8 +12,8 @@ on:
         default: all
         options:
           - all
-          - sync 
-          - data 
+          - sync
+          - data
 
 concurrency:
   group: arena-discord-sync
@@ -57,10 +57,10 @@ jobs:
           file_pattern: "state.json"
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
-      
+
       - name: Ensure data directory exists
         run: mkdir -p data
-          
+
       - name: Run Data Script
         if: github.event_name != 'workflow_dispatch' || inputs.task != 'sync'
         env:
