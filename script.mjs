@@ -457,11 +457,17 @@ const CSV_URL = getCSV(process.env.SHEET_URL);
 
 const members = await getMembers(CSV_URL);
 
-const messages = await getMessages(
-  process.env.DISCORD_CHANNEL_ID,
-  process.env.DISCORD_TOKEN,
-  state,
-);
+const IGNORED_USER_IDS = new Set([
+  "1256531315461722123", // admin
+]);
+
+const messages = (
+  await getMessages(
+    process.env.DISCORD_CHANNEL_ID,
+    process.env.DISCORD_TOKEN,
+    state,
+  )
+).filter((message) => !IGNORED_USER_IDS.has(message.userId));
 
 const unknownUsers = [];
 
